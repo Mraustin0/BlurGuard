@@ -246,7 +246,7 @@ struct SettingsView: View {
             Button("Pause 1 hour") { BlurStateManager.shared.pause(for: 3600) }
                 .buttonStyle(.plain).font(.system(size: 12)).foregroundColor(.white.opacity(0.5))
             Spacer()
-            Button("Quit") { BlurStateManager.shared.shutdown(); NSApp.terminate(nil) }
+            Button("Quit App") { BlurStateManager.shared.shutdown(); NSApp.terminate(nil) }
                 .buttonStyle(.plain).font(.system(size: 12)).foregroundColor(.white.opacity(0.5))
         }
         .padding(.horizontal, 14).padding(.vertical, 10)

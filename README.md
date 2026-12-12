@@ -88,13 +88,13 @@ The bottom row has **Pause 1 hour** to disable all detection temporarily, and **
 
 ## Screenshots
 
-Screenshots live under `docs/screenshots/`. Add them there and reference them from this section.
+| Menu bar &amp; Settings | Idle Countdown |
+|---|---|
+| ![Settings panel](docs/screenshots/02_settings.png) | ![Idle countdown overlay](docs/screenshots/04_idle_countdown.png) |
 
-- Menu bar icon and settings popover
-- Idle countdown overlay
-- Walk-away blur overlay ("You Walked Away")
-- Peek blur overlay ("Someone's Watching")
-- Touch ID unlock prompt
+| Walk-Away Blur | Peek Blur |
+|---|---|
+| ![Walk-away blur overlay](docs/screenshots/05_blur_walkaway.png) | ![Peek blur overlay](docs/screenshots/06_blur_peek.png) |
 
 ## How it works
 

@@ -75,6 +75,7 @@ final class BlurStateManager: ObservableObject {
     private var isAuthenticating = false
 
     private var settingsObserver: Any?
+    private var hasPromptedAccessibility = false
 
     // MARK: - Init / deinit
 
@@ -444,6 +445,8 @@ final class BlurStateManager: ObservableObject {
     }
 
     private func promptAccessibilityPermission() {
+        guard !hasPromptedAccessibility else { return }
+        hasPromptedAccessibility = true
         DispatchQueue.main.async {
             let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
             AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
@@ -486,7 +489,8 @@ final class BlurStateManager: ObservableObject {
 
         stateQueue.async { [weak self] in self?.removeEventTap() }
         stopFallbackTimerOnMain()
-        blurWindows.forEach { $0.passThrough(true) }
+        // Hide the overlay so the Touch ID / password dialog is actually visible.
+        blurWindows.forEach { $0.hide() }
 
         // Bring the app forward so the Touch ID / password dialog is visible.
         NSApp.activate(ignoringOtherApps: true)
@@ -496,7 +500,7 @@ final class BlurStateManager: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in
             guard let self, self.isAuthenticating else { return }
             self.isAuthenticating = false
-            self.blurWindows.forEach { $0.passThrough(false) }
+            self.blurWindows.forEach { $0.unhide() }
             self.stateQueue.async { self.transition(to: .blurred) }
         }
 
@@ -510,7 +514,7 @@ final class BlurStateManager: ObservableObject {
                     self.stateQueue.async { self.transition(to: .active) }
                 case .failure(let message):
                     self.blurWindows.forEach {
-                        $0.passThrough(false)
+                        $0.unhide()
                         $0.showMessage(message)
                     }
                     self.stateQueue.async { self.transition(to: .blurred) }

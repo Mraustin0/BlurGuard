@@ -34,6 +34,8 @@ final class SettingsManager {
                 "com.microsoft.teams2",
                 "com.cisco.webexmeetings",
                 "com.apple.FaceTime",
+                "com.apple.camera",
+                "com.apple.Photo-Booth",
             ],
         ])
     }

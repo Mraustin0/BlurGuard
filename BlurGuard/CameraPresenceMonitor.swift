@@ -9,11 +9,12 @@ final class CameraPresenceMonitor: NSObject {
 
     private(set) var isRunning = false
 
-    private var session: AVCaptureSession?
-    private let sessionQueue   = DispatchQueue(label: "com.blurguard.camera", qos: .utility)
-    private var lastFrameDate  = Date.distantPast
-    private let frameInterval: TimeInterval = 1.0
-    private var noFaceSince:   Date?
+    private var session:        AVCaptureSession?
+    private let sessionQueue    = DispatchQueue(label: "com.blurguard.camera", qos: .utility)
+    private var lastFrameDate   = Date.distantPast
+    private let frameInterval:  TimeInterval = 1.0
+    private var noFaceSince:    Date?
+    private var isInterrupted   = false
 
     // MARK: - Start / Stop
 
@@ -25,9 +26,15 @@ final class CameraPresenceMonitor: NSObject {
     func stop() {
         isRunning    = false
         noFaceSince  = nil
+        isInterrupted = false
         sessionQueue.async { [weak self] in
-            self?.session?.stopRunning()
-            self?.session = nil
+            guard let self else { return }
+            if let s = self.session {
+                NotificationCenter.default.removeObserver(self, name: AVCaptureSession.wasInterruptedNotification, object: s)
+                NotificationCenter.default.removeObserver(self, name: AVCaptureSession.interruptionEndedNotification, object: s)
+            }
+            self.session?.stopRunning()
+            self.session = nil
         }
     }
 
@@ -72,7 +79,35 @@ final class CameraPresenceMonitor: NSObject {
 
         session   = capture
         isRunning = true
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(sessionWasInterrupted),
+            name: AVCaptureSession.wasInterruptedNotification,
+            object: capture
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(sessionInterruptionEnded),
+            name: AVCaptureSession.interruptionEndedNotification,
+            object: capture
+        )
+
         capture.startRunning()
+    }
+
+    @objc private func sessionWasInterrupted(_ notification: Notification) {
+        sessionQueue.async { [weak self] in
+            self?.isInterrupted = true
+            self?.noFaceSince   = nil
+        }
+    }
+
+    @objc private func sessionInterruptionEnded(_ notification: Notification) {
+        sessionQueue.async { [weak self] in
+            self?.isInterrupted = false
+            self?.noFaceSince   = nil
+        }
     }
 
     private func frontCamera() -> AVCaptureDevice? {
@@ -119,7 +154,8 @@ extension CameraPresenceMonitor: AVCaptureVideoDataOutputSampleBufferDelegate {
             onPeekDetected?()
 
         case 0:
-            // No face — start or continue the away timer.
+            // No face — start or continue the away timer (skip if camera is taken by another app).
+            guard !isInterrupted else { return }
             if noFaceSince == nil { noFaceSince = now }
             let delay = TimeInterval(SettingsManager.shared.cameraAwayDelay)
             if let since = noFaceSince, now.timeIntervalSince(since) >= delay {

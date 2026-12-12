@@ -16,6 +16,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         app.run()
     }
 
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
         setupHotkey()

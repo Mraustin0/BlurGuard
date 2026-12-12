@@ -36,12 +36,18 @@ final class BlurOverlayWindow {
 
     func dismiss() {
         window.orderOut(nil)
-        window.close()
     }
 
-    /// Allow clicks to pass through to the system auth dialog while blur is still visible.
-    func passThrough(_ enabled: Bool) {
-        window.ignoresMouseEvents = enabled
+    /// Temporarily hide this overlay so the auth dialog is fully visible.
+    func hide() {
+        window.orderOut(nil)
+    }
+
+    /// Restore this overlay after a failed unlock attempt.
+    func unhide() {
+        window.level = .screenSaver
+        window.ignoresMouseEvents = false
+        window.makeKeyAndOrderFront(nil)
     }
 
     func showMessage(_ text: String) {
